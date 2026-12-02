@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBP ⇄ INR Lab — send money, tax, and six months of the rate</title>
+<meta name="description" content="An interactive lab: GBP–INR transfer costs, UK vs India take-home pay, six months of exchange-rate history, and how the pound and rupee compare with 30 currencies.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="topmain">
+    <p class="eyebrow">GBP ⇄ INR · economics lab</p>
+    <h1>Pounds, rupees &amp; what the rate really does</h1>
+    <p class="lede">What a transfer actually costs, what the same salary keeps in two tax systems, six months of the exchange rate, and how the pound and rupee are moving against the rest of the world.</p>
+  </div>
+  <div class="stamp">
+    <span class="dot"></span>
+    ECB reference rates<br><strong id="stampDate">2 Dec 2026</strong>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab active" role="tab" data-tab="send" aria-selected="true">Send money</button>
+  <button class="tab" role="tab" data-tab="tax" aria-selected="false">Tax &amp; take-home</button>
+  <button class="tab" role="tab" data-tab="rates" aria-selected="false">Six months</button>
+  <button class="tab" role="tab" data-tab="world" aria-selected="false">World ranking</button>
+</nav>
+
+<main>
+
+  <!-- ============ SEND MONEY ============ -->
+  <section class="panel active" id="panel-send">
+    <div class="card pad">
+      <div class="dirbar">
+        <div class="dirs">
+          <button class="dir active" data-dir="out">GBP → INR</button>
+          <button class="dir" data-dir="in">INR → GBP</button>
+        </div>
+        <span class="ratepill" id="ratePill">—</span>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label id="sendLabel" for="sendAmount">You send</label>
+          <div class="combo">
+            <input id="sendAmount" type="text" inputmode="decimal" autocomplete="off" value="1,000">
+            <span class="ccy" id="sendCcy">GBP</span>
+          </div>
+          <div class="chips" id="sendChips"></div>
+        </div>
+
+        <div class="field">
+          <label>Recipient gets <span class="midlabel">at mid-market</span></label>
+          <div class="combo readout">
+            <output id="sendMid">—</output>
+            <span class="ccy" id="recvCcy">INR</span>
+          </div>
+          <p class="hint" id="sendHint">—</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="sendBest" class="best"></div>
+
+    <div class="card pad">
+      <div class="cardhead">
+        <h2>What each route really costs</h2>
+        <p class="small" id="sendNote"></p>
+      </div>
+      <div class="table">
+        <div class="trow thead" role="row">
+          <span role="columnheader">Provider</span>
+          <span role="columnheader">Fee</span>
+          <span role="columnheader">Rate markup</span>
+          <span role="columnheader">Recipient gets</span>
+          <span role="columnheader">Total cost</span>
+          <span role="columnheader">Speed</span>
+        </div>
+        <div id="sendRows"></div>
+      </div>
+    </div>
+
+    <div class="note" id="sendTaxNote"></div>
+  </section>
+
+  <!-- ============ TAX ============ -->
+  <section class="panel" id="panel-tax">
+    <div class="card pad">
+      <div class="row2">
+        <div class="field">
+          <label for="salary">Annual gross salary</label>
+          <div class="combo">
+            <input id="salary" type="text" inputmode="decimal" autocomplete="off" value="55,000">
+            <select id="salaryUnit" aria-label="Salary currency">
+              <option value="GBP">GBP £</option>
+              <option value="INR">INR ₹</option>
+            </select>
+          </div>
+          <div class="chips" id="salaryChips"></div>
+        </div>
+
+        <div class="field">
+          <label>The same money, other side</label>
+          <div class="combo readout">
+            <output id="salaryConverted">—</output>
+            <span class="ccy" id="salaryCcy2">INR</span>
+          </div>
+          <p class="hint" id="salaryHint">—</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="taxgrid">
+      <div id="ukCard"></div>
+      <div id="inCard"></div>
+    </div>
+
+    <div class="card pad" id="taxCompare"></div>
+
+    <div class="note">
+      <strong>What's modelled:</strong> UK 2026/27 income tax for England, Wales &amp; Northern Ireland (Scotland has different bands) plus employee Class 1 National Insurance at 8% / 2%.
+      India: new regime (default) for FY 2026–27 with the ₹75,000 salaried standard deduction, §87A rebate up to ₹12,00,000 taxable income, 4% cess and surcharge.
+      No student-loan plan, pension, HRA or other deductions are counted, and surcharge marginal relief isn't applied — so treat these as close estimates, not tax advice.
+    </div>
+  </section>
+
+  <!-- ============ RATES ============ -->
+  <section class="panel" id="panel-rates">
+    <div class="stats" id="rateStats"></div>
+
+    <div class="card pad">
+      <div class="cardhead">
+        <h2>GBP → INR, daily</h2>
+        <p class="small" id="gbpChartNote"></p>
+      </div>
+      <div class="chart" id="chartGbp"></div>
+      <p class="insight" id="gbpInsight"></p>
+    </div>
+
+    <div class="card pad">
+      <div class="cardhead">
+        <h2>Who held up? Value against the US dollar</h2>
+        <p class="small">Index: 100 = six months ago. Higher means the currency strengthened.</p>
+      </div>
+      <div class="chart" id="chartIndex"></div>
+      <p class="insight" id="indexInsight"></p>
+    </div>
+
+    <div class="card pad">
+      <div class="cardhead"><h2>Month by month</h2><p class="small">Last working day of each month</p></div>
+      <div class="table">
+        <div class="trow thead mthead">
+          <span role="columnheader">Month</span>
+          <span role="columnheader">₹ per £1</span>
+          <span role="columnheader">Month change</span>
+          <span role="columnheader">£1,000 buys</span>
+        </div>
+        <div id="monthRows"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORLD ============ -->
+  <section class="panel" id="panel-world">
+    <div class="stats" id="worldStats"></div>
+
+    <div class="card pad">
+      <div class="cardhead">
+        <h2>Currencies that gained value — six months to 2 Dec 2026</h2>
+        <p class="small">Measured against the US dollar. A currency "gains" when it buys more dollars than it did in May.</p>
+      </div>
+      <div class="gainers" id="gainers"></div>
+    </div>
+
+    <div class="card pad">
+      <div class="cardhead">
+        <h2>Every tracked currency</h2>
+        <p class="small" id="worldNote"></p>
+      </div>
+      <div class="wtable" id="worldTable"></div>
+    </div>
+
+    <div class="note">
+      <strong>How to read this:</strong> these are movements in the currency itself, not forecasts. A currency can rise because its central bank is holding rates high, because its exports are strong, or simply because the dollar is weak that month. The pound and rupee rows are marked so you can see where the two economies sit in the pack. Data: European Central Bank reference rates. The set is mostly majors and European currencies, so fast-moving emerging-market rates (NGN, PKR, AED) are not in this list.
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>Exchange-rate data: European Central Bank reference rates via <a href="https://frankfurter.dev">Frankfurter</a>, snapshot of 2 Dec 2026. Reference rates are indicative, not dealing rates — your provider's rate will differ.</p>
+  <p>No build step and no dependencies — plain HTML, CSS and JavaScript. Edit <code>app.js</code> to change fees, tax bands or currency lists, and run <code>node tools/fetch-rates.mjs</code> to pull a fresh six months of rates.</p>
+</footer>
+
+<script src="data/history.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
